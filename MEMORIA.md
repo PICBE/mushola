@@ -5,3 +5,4 @@
 - `sw.js` kini `amanah-kas-shell-v4`, memasang aset dengan `cache: 'reload'`; `app.js` mendaftar SW dengan `updateViaCache: 'none'`.
 - 2026-02-14: Panduan deploy Vercel/Netlify/Cloudflare ada di bahagian 2 `DEPLOY-PWA.md`. PWA tanpa build step: output directory = root.
 - Kaedah ujian: `python3` untuk sahkan JSON dan regex rewrite; `revisar_web` untuk kesihatan aset.
+- 2026-02-14: `README.md` di root = panduan instalasi & penggunaan (Android/Chrome, menu Pengaturan, iPhone/Safari, offline, backup) + ringkasan struktur dan aturan naik versi cache. Gambar panduan: `docs/panduan-instalasi.png` (salinan daripada `adjuntos/`). URL produksi: https://mushola.qiqinas.workers.dev/ (Cloudflare Workers).

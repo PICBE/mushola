@@ -5,3 +5,6 @@ Thumbs.db
 *.tmp
 .agent/
 .papelera/
+
+# Lampiran lokal (foto panduan sudah dikemas ke docs/panduan-instalasi.webp)
+adjuntos/
