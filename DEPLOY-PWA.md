@@ -13,11 +13,13 @@ core.js
 app.js
 manifest.webmanifest
 sw.js
+_headers          (Netlify / Cloudflare Pages)
+vercel.json       (Vercel)
 vendor/qrcode.js
 icons/...
 ```
 
-Jangan ubah nama fail atau pindahkan folder `vendor` dan `icons`.
+Jangan ubah nama fail atau pindahkan folder `vendor` dan `icons`. Fail `_headers` dan `vercel.json` adalah konfigurasi hosting; projek ini tidak menggunakan langkah build, jadi kedua-duanya berada di root (bukan di `dist/` atau `public/`).
 
 ## 2. Syarat hosting
 
@@ -33,6 +35,33 @@ Jangan ubah nama fail atau pindahkan folder `vendor` dan `icons`.
 3. Buka URL `https://...netlify.app` yang diberikan.
 4. Jika mahu, tetapkan domain sendiri dan aktifkan HTTPS dalam tetapan domain.
 
+### Pilihan Netlify dan Cloudflare Pages
+
+Kedua-duanya membaca fail `_headers` di root output. Projek ini tiada langkah build, jadi `_headers` sudah ada di root dan akan dihantar bersama laman. Isinya:
+
+```text
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+  Service-Worker-Allowed: /
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: no-cache, must-revalidate
+  Content-Type: application/manifest+json; charset=utf-8
+
+/manifest.json
+  Cache-Control: no-cache, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff
+```
+
+Kenapa `must-revalidate`, bukan `no-store`: skrip service worker yang dihantar dengan `no-store` ditolak oleh Chrome/Firefox semasa pendaftaran (spesifikasi memerlukan skrip SW boleh masuk cache HTTP), dan aplikasi kehilangan mode offline. `max-age=0, must-revalidate` sudah menjamin pembaruan langsung dikesan — sama seperti yang dipakai Vercel — tanpa merosakkan pemasangan SW. Untuk manifest, `no-store` tidak merosakkan apa-apa tetapi tidak memberi kelebihan berbanding `no-cache`; header di atas dipakai supaya ketiga-tiga hosting berkelakuan serupa.
+
+Di **Cloudflare**, pastikan juga **Caching → Cache Rules** tidak menetapkan "Cache Everything" untuk `/sw.js`; jika tidak, header origin ini diabaikan. Di **Netlify** tiada tetapan tambahan diperlukan.
+
 ### Pilihan Vercel
 
 Projek ini menyertakan `vercel.json` di root. Fail ini mengatur dua hal penting:
@@ -46,7 +75,7 @@ Langkah di Vercel:
 1. Import repository GitHub projek ini di Vercel sebagai **Other** (tanpa framework).
 2. Biarkan perintah build kosong dan *output directory* di root (kerana `index.html` berada di root).
 3. Deploy, lalu buka domain `https://...vercel.app` dan semak **Pengaturan** dalam aplikasi.
-4. Setelah mengemas kini fail shell, naikkan versi cache dalam `sw.js` (`amanah-kas-shell-v3` → `v4`) lalu deploy semula.
+4. Setelah mengemas kini fail shell, naikkan versi cache dalam `sw.js` (`amanah-kas-shell-v4` → `v5`) lalu deploy semula.
 
 Catatan: projek ini menggunakan nama manifest `manifest.webmanifest`. Blok header untuk `manifest.json` hanya menjadi cadangan jika nama fail itu ditukar kelak.
 
@@ -88,7 +117,9 @@ Aplikasi menghasilkan gambar QR secara lokal. Untuk menguji penggunaannya:
 
 ## 6. Kemas kini aplikasi
 
-Selepas mengubah fail shell, naikkan versi cache dalam `sw.js`, contohnya daripada `amanah-kas-shell-v1` ke `amanah-kas-shell-v2`, kemudian upload semula semua aset. Tutup semua tab/ikon Amanah Kas dan buka semula untuk menerima shell baharu.
+Selepas mengubah fail shell, naikkan versi cache dalam `sw.js`, contohnya daripada `amanah-kas-shell-v4` ke `amanah-kas-shell-v5`, kemudian upload semula semua aset. Tutup semua tab/ikon Amanah Kas dan buka semula untuk menerima shell baharu.
+
+Service worker memasang aset dengan `cache: 'reload'`, jadi fail yang dimuat naik semasa install sentiasa diambil terus dari pelayan dan tidak boleh tertahan oleh cache CDN lama. Pendaftaran pula menggunakan `updateViaCache: 'none'`, dan `_headers`/`vercel.json` memastikan `sw.js` sendiri sentiasa diambil semula.
 
 Jangan menghapus data browser semasa mengemas kini. Sediakan backup sebelum deployment baharu.
 

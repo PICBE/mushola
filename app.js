@@ -233,7 +233,9 @@
     } catch { $('offlineStatus').textContent = 'Cache offline belum tersedia. Gunakan HTTPS dan izinkan penyimpanan situs.'; }
   }
   if('serviceWorker' in navigator && window.isSecureContext && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').then(async registration => {
+    // updateViaCache:'none': never let the browser HTTP cache the sw.js bytes, so a new
+    // deployment is detected even behind an aggressive CDN.
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(async registration => {
       await navigator.serviceWorker.ready; updateOfflineStatus();
       registration.addEventListener('updatefound',() => {
         const worker = registration.installing;
