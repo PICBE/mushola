@@ -1,0 +1,100 @@
+# Amanah Kas PWA — panduan deployment HTTPS
+
+Amanah Kas Web ialah PWA offline-first. Data transaksi disimpan di browser/peranti yang digunakan, tanpa akaun dan tanpa sinkronisasi antarperanti. ZIP deployment tidak mengandungi data pengguna.
+
+## 1. Isi pakej
+
+Muat naik **isi** ZIP `Amanah-Kas-Web-PWA.zip` ke hosting static. Struktur di dalam hosting perlu bermula seperti ini:
+
+```text
+index.html
+styles.css
+core.js
+app.js
+manifest.webmanifest
+sw.js
+vendor/qrcode.js
+icons/...
+```
+
+Jangan ubah nama fail atau pindahkan folder `vendor` dan `icons`.
+
+## 2. Syarat hosting
+
+- URL mesti menggunakan `https://` untuk service worker, enkripsi backup, dan pemasangan PWA di iPhone.
+- Hosting static sudah mencukupi; tidak perlu database atau server aplikasi.
+- Pastikan `sw.js` boleh dibaca sebagai JavaScript dan `manifest.webmanifest` sebagai manifest web. Hosting moden biasanya menetapkan jenis ini secara automatik.
+- Jangan letakkan fail backup `.amanah` di folder awam.
+
+### Pilihan mudah: Netlify Drop
+
+1. Buka `https://app.netlify.com/drop` dan log masuk.
+2. Seret folder hasil unzip yang mengandungi `index.html` ke halaman Drop.
+3. Buka URL `https://...netlify.app` yang diberikan.
+4. Jika mahu, tetapkan domain sendiri dan aktifkan HTTPS dalam tetapan domain.
+
+### Pilihan Vercel
+
+Projek ini menyertakan `vercel.json` di root. Fail ini mengatur dua hal penting:
+
+- `/sw.js` dan manifest dihantar dengan `Cache-Control: public, max-age=0, must-revalidate`, sehingga service worker sentiasa memeriksa versi baharu dan tidak tertahan di cache CDN.
+- `/sw.js` mendapat `Service-Worker-Allowed: /`, jadi skop pendaftaran boleh meliputi seluruh domain.
+- `rewrites` mengembalikan `index.html` untuk rute dalaman (SPA), tetapi fail beraabjad sambungan (`.js`, `.css`, `.png`, `.webmanifest`, dan sebagainya) tidak ditulis semula, supaya aset shell tidak bertukar menjadi HTML.
+
+Langkah di Vercel:
+
+1. Import repository GitHub projek ini di Vercel sebagai **Other** (tanpa framework).
+2. Biarkan perintah build kosong dan *output directory* di root (kerana `index.html` berada di root).
+3. Deploy, lalu buka domain `https://...vercel.app` dan semak **Pengaturan** dalam aplikasi.
+4. Setelah mengemas kini fail shell, naikkan versi cache dalam `sw.js` (`amanah-kas-shell-v3` → `v4`) lalu deploy semula.
+
+Catatan: projek ini menggunakan nama manifest `manifest.webmanifest`. Blok header untuk `manifest.json` hanya menjadi cadangan jika nama fail itu ditukar kelak.
+
+### Pilihan lain
+
+GitHub Pages, Cloudflare Pages, Firebase Hosting, atau mana-mana static hosting HTTPS boleh digunakan. Untuk GitHub Pages di subfolder, muat naik isi pakej ke root repository atau kekalkan semua fail dalam satu folder yang sama; pautan relatif pada aplikasi menyokong pemasangan dari subfolder.
+
+## 3. Pemeriksaan selepas upload
+
+Buka URL HTTPS itu dan pergi ke **Pengaturan**:
+
+1. Pastikan status menyatakan file aplikasi siap offline.
+2. Buat transaksi ujian kecil dan muat semula halaman.
+3. Buat backup Web dengan kata laluan sekurang-kurangnya 8 aksara, kemudian simpan fail `.amanah` di Files/iCloud Drive atau storan selamat.
+4. Padam transaksi ujian jika perlu.
+5. Uji pemulihan menggunakan salinan backup. Kata laluan yang betul memulihkan data; kata laluan yang salah mesti memaparkan mesej ralat dan data lama kekal.
+
+Data aplikasi berada pada origin browser. Domain, subdomain, port, Safari, dan ikon aplikasi di Layar Utama boleh mempunyai storan yang berasingan. Gunakan backup Web untuk memindahkan data antara origin atau peranti. Backup Web ini berbeza daripada backup native Android/iOS.
+
+## 4. Pasang di iPhone melalui Safari
+
+1. Buka URL HTTPS dalam Safari sebenar. Jangan gunakan pratinjau dalam aplikasi chat.
+2. Ketuk **Bagikan**.
+3. Pilih **Tambahkan ke Layar Utama** / **Add to Home Screen**.
+4. Aktifkan **Open as Web App** jika pilihan itu muncul, kemudian ketuk **Tambah**.
+5. Buka Amanah Kas daripada ikon yang baru dibuat.
+6. Pergi ke **Pengaturan** dan tunggu status offline siap sebelum mencuba tanpa internet.
+
+Safari perlu membuka URL yang sama setiap kali. Jika data tidak muncul selepas pemasangan, pulihkan backup Web daripada **Pengaturan → Backup & pemulihan**.
+
+## 5. Uji kamera QR pada iPhone
+
+Aplikasi menghasilkan gambar QR secara lokal. Untuk menguji penggunaannya:
+
+1. Simpan atau paparkan QR daripada halaman **Pengaturan**.
+2. Buka aplikasi Kamera iPhone atau pembaca QR pada peranti lain.
+3. Imbas QR dalam keadaan terang dan pastikan kandungannya sama dengan `Isi QR`.
+4. Uji juga QR daripada skrin peranti yang berbeza, kerana kamera tidak boleh mengimbas skrin yang sama dengan mudah.
+
+## 6. Kemas kini aplikasi
+
+Selepas mengubah fail shell, naikkan versi cache dalam `sw.js`, contohnya daripada `amanah-kas-shell-v1` ke `amanah-kas-shell-v2`, kemudian upload semula semua aset. Tutup semua tab/ikon Amanah Kas dan buka semula untuk menerima shell baharu.
+
+Jangan menghapus data browser semasa mengemas kini. Sediakan backup sebelum deployment baharu.
+
+## Batasan penggunaan
+
+- Data disimpan lokal pada browser/peranti; tiada login atau sinkronisasi automatik.
+- Fail backup disulitkan dengan kata laluan yang dipilih pengguna. Kata laluan yang terlupa tidak dapat dipulihkan.
+- Backup Web hanya untuk aplikasi Web v1 dan tidak serasi dengan backup native Android/iOS.
+- Ujian browser localhost tidak menggantikan ujian Safari dan kamera pada iPhone sebenar.
