@@ -1,0 +1,19 @@
+# Header rules for Netlify and Cloudflare Pages (this is a build-less PWA, so this file lives in root).
+# Vercel ignores this file: it uses vercel.json. Keep both in sync.
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+  Service-Worker-Allowed: /
+
+/index.html
+  Cache-Control: no-cache, must-revalidate
+
+/manifest.webmanifest
+  Cache-Control: no-cache, must-revalidate
+  Content-Type: application/manifest+json; charset=utf-8
+
+/manifest.json
+  Cache-Control: no-cache, must-revalidate
+
+/*
+  X-Content-Type-Options: nosniff
