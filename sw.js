@@ -1,6 +1,6 @@
 /* Increment CACHE for every release that changes a shell file. Never cache user data. */
 'use strict';
-const CACHE = 'amanah-kas-shell-v4';
+const CACHE = 'amanah-kas-shell-v5';
 const SHELL = ['./', './index.html', './styles.css', './core.js', './vendor/qrcode.js', './app.js', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png', './icons/apple-touch-icon.png'];
 const urls = new Set(SHELL.map(p => new URL(p, self.registration.scope).href));
 self.addEventListener('install', event => {

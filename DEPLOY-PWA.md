@@ -15,6 +15,8 @@ manifest.webmanifest
 sw.js
 _headers          (Netlify / Cloudflare Pages)
 vercel.json       (Vercel)
+wrangler.jsonc    (Cloudflare Workers — Static Assets)
+.assetsignore     (daftar fail yang tidak diunggah oleh wrangler)
 vendor/qrcode.js
 icons/...
 ```
@@ -75,9 +77,46 @@ Langkah di Vercel:
 1. Import repository GitHub projek ini di Vercel sebagai **Other** (tanpa framework).
 2. Biarkan perintah build kosong dan *output directory* di root (kerana `index.html` berada di root).
 3. Deploy, lalu buka domain `https://...vercel.app` dan semak **Pengaturan** dalam aplikasi.
-4. Setelah mengemas kini fail shell, naikkan versi cache dalam `sw.js` (`amanah-kas-shell-v4` → `v5`) lalu deploy semula.
+4. Setelah mengemas kini fail shell, naikkan versi cache dalam `sw.js` (contoh `amanah-kas-shell-v5` → `v6`) lalu deploy semula.
 
 Catatan: projek ini menggunakan nama manifest `manifest.webmanifest`. Blok header untuk `manifest.json` hanya menjadi cadangan jika nama fail itu ditukar kelak.
+
+### Pilihan Cloudflare Workers (Static Assets)
+
+Projek ini menyertakan `wrangler.jsonc` di root. **Penting: projek ini tiada langkah build**, jadi direktori aset ialah root (`./`) — bukan `./dist`. Jangan tukar `assets.directory` ke `./dist` selagi belum ada proses build yang benar-benar mengisi folder itu.
+
+Isi konfigurasi:
+
+```jsonc
+{
+  "name": "mushola",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": "./",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": false
+  }
+}
+```
+
+- `not_found_handling: "single-page-application"` — rute dalaman yang tidak cocok dengan fail statis dilayani `index.html`, setara `rewrites` dalam `vercel.json`. Fail yang ada sambungan (`.js`, `.css`, `.png`, `.webmanifest`) tetap dihantar sebagai fail, tidak bertukar menjadi HTML.
+- `run_worker_first: false` — aplikasi ini murni statis dan tidak mempunyai kode Worker; permintaan terus dilayani aset.
+- `.assetsignore` menyenaraikan fail yang tidak perlu diunggah (`.git`, `adjuntos`, `docs`, `README.md`, `DEPLOY-PWA.md`, `MEMORIA.md`, `wrangler.jsonc`, `vercel.json`). Fail aplikasi, `icons/`, dan `vendor/` tetap diunggah.
+
+Deploy:
+
+```bash
+npx wrangler deploy      # butuh Node.js dan `npx wrangler login` sekali
+npx wrangler dev         # uji di localhost
+```
+
+**Perhatian header di Workers: Cloudflare Workers tidak membaca `_headers`** (fail itu hanya dibaca Cloudflare **Pages** dan Netlify). Jadi jaminan `Cache-Control: public, max-age=0, must-revalidate` untuk `sw.js` tidak otomatis berlaku bila deploy lewat Workers. Semak dengan:
+
+```bash
+curl -I https://<domain-anda>/sw.js
+```
+
+Header `cache-control` mesti `public, max-age=0, must-revalidate` (bukan `no-store`). Jika nilai lain muncul, atur lewat **Cache Rules** di dashboard Cloudflare untuk path `/sw.js` (bypass cache) atau gunakan Cloudflare Pages yang membaca `_headers` apa adanya.
 
 ### Pilihan lain
 

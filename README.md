@@ -179,6 +179,8 @@ sw.js                  service worker (cache shell, mode offline)
 manifest.webmanifest   manifest PWA (nama, ikon, start_url)
 _headers               header cache untuk Netlify / Cloudflare Pages
 vercel.json            header cache + rewrite SPA untuk Vercel
+wrangler.jsonc         konfigurasi Cloudflare Workers (Static Assets, SPA)
+.assetsignore          daftar berkas yang tidak diunggah wrangler
 vendor/qrcode.js       pustaka QR lokal
 icons/                 ikon PWA (192, 512, maskable, apple-touch)
 docs/                  gambar panduan instalasi (WebP, ~175 KB)

@@ -1,0 +1,13 @@
+# Berkas yang tidak perlu diunggah sebagai aset situs (dipakai `wrangler deploy`).
+# Folder/file di bawah ini bukan bagian aplikasi, hanya dokumentasi atau alat kerja.
+.git
+.gitignore
+.agent
+.assetsignore
+adjuntos
+docs
+README.md
+DEPLOY-PWA.md
+MEMORIA.md
+wrangler.jsonc
+vercel.json
