@@ -6,6 +6,7 @@
 .assetsignore
 adjuntos
 docs
+pruebas
 README.md
 DEPLOY-PWA.md
 MEMORIA.md
